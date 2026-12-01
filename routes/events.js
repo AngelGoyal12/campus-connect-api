@@ -1,7 +1,7 @@
-import { Router } from ' express ';
-import { pool } from '../db/pool.js ';
-import validateEvent from '../middleware/validateEvent.js ';
-import { requireAuth, requireRole } from '../middleware/auth.js ';
+import { Router } from 'express';
+import { pool } from '../db/pool.js';
+import validateEvent from '../middleware/validateEvent.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { cacheGet, cacheSet, cacheClear } from '../cache.js';
 const router = Router();
 // One query that builds an event exactly as React expects it
@@ -34,8 +34,8 @@ router.get('/', async (req, res) => {
 const cacheKey = req.originalUrl;
 const cached = cacheGet(cacheKey);
 if (cached) {
-  res.set(' X - Cache ', ' HIT ');
-  if (cached.total !== null) res.set(' X - Total - Count ', String(cached.total));
+  res.set('X-Cache', 'HIT');
+  if (cached.total !== null) res.set('X-Total-Count', String(cached.total));
   return res.json(cached.rows);
 }
 // 2. Build the filters

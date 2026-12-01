@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll } from ' vitest ';
-import request from ' supertest ';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import request from ' supertest';
 import app from '../app.js';
-import { pool } from '../db/pool.js ';
+import { pool } from '../db/pool.js';
 // Unique test accounts, so tests never touch real users
 const stamp = Date.now();
 const studentEmail = `test-student-${stamp}@example.com`;
 const adminEmail = `test-admin-${stamp}@example.com`;
-const password = ' password123 ';
+const password = 'password123';
 let studentToken;
 let adminToken;
 const asStudent = (req) => req.set(' Authorization ', `Bearer ${studentToken}`);
@@ -14,17 +14,17 @@ const asAdmin = (req) => req.set(' Authorization ', `Bearer ${adminToken}`);
 beforeAll(async() => {
     // A student
     const s = await request(app)
-        .post(' /auth/register ')
+        .post('/auth/register')
 .send({ name: ' Test Student', email: studentEmail, password
 });
 expect(s.status).toBe(201);
 studentToken = s.body.token;
 // An admin: register, promote in the database, then log in again for a fresh token
 await request(app)
-    .post(' /auth/register ')
+    .post('/auth/register')
 .send({ name: ' Test Admin', email: adminEmail, password });
-await pool.query("UPDATE users SET role = ' admin ' WHERE email = $1 ", [adminEmail]);
-const a = await request(app).post(' /auth/login ').send({ email: adminEmail, password });
+await pool.query("UPDATE users SET role = 'admin' WHERE email = $1", [adminEmail]);
+const a = await request(app).post('/auth/login').send({ email: adminEmail, password });
 expect(a.status).toBe(200);
 adminToken = a.body.token;
 });
@@ -35,17 +35,17 @@ afterAll(async() => {
     await pool.end();
 });
 describe('public routes ', () => {
-    it(' GET / says the API is running ', async() => {
+    it(' GET/says the API is running ', async() => {
         const res = await request(app).get('/');
         expect(res.status).toBe(200);
         expect(res.body.message).toMatch(/running/);
     });
-    it(' GET / health checks the database ', async() => {
+    it('GET/health checks the database ', async() => {
         const res = await request(app).get('/health');
         expect(res.status).toBe(200);
         expect(res.body.status).toBe(' ok ');
     });
-    it(' GET / events returns an array of events ', async() => {
+    it(' GET/events returns an array of events ', async() => {
         const res = await request(app).get('/events');
         expect(res.status).toBe(200);
         expect(Array.isArray(res.body)).toBe(true);
@@ -84,13 +84,13 @@ describe('pagination and caching ', () => {
         const first = await request(app).get('/events?category=Sports');
         const second = await request(app).get('/events?category=Sports');
         expect(first.status).toBe(200);
-        expect(second.headers[' x - cache ']).toBe(' HIT ');
+        expect(second.headers['x-cache']).toBe('HIT');
     });
 });
 describe(' authentication ', () => {
     it('rejects a duplicate email with 409 ', async() => {
         const res = await request(app)
-            .post(' /auth/register ')
+            .post('/auth/register')
 .send({ name: ' Again', email: studentEmail, password
     });
     expect(res.status).toBe(409);
